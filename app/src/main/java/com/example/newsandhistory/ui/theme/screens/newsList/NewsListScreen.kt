@@ -8,11 +8,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Help
+import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Newspaper
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -43,6 +46,7 @@ fun NewsListScreen(
     onNewsRowTap: (newsIndex: Int) -> Unit,
     onSettingsTap: () -> Unit,
     onAboutTap: () -> Unit,
+    onHistoricalTap: () -> Unit,
 ) {
 
     val state by viewModel.uiState.collectAsState()
@@ -71,6 +75,22 @@ fun NewsListScreen(
                 }
             )
         },
+        bottomBar = {
+            NavigationBar {
+                NavigationBarItem(
+                    selected = true,
+                    onClick = { /* Already here */ },
+                    icon = { Icon(Icons.Filled.Newspaper, contentDescription = "News") },
+                    label = { Text("News") }
+                )
+                NavigationBarItem(
+                    selected = false,
+                    onClick = onHistoricalTap,
+                    icon = { Icon(Icons.Filled.History, contentDescription = "Historical") },
+                    label = { Text("History") }
+                )
+            }
+        }
     ) { padding ->
         val transition = updateTransition(
             targetState = state,
@@ -154,6 +174,7 @@ fun NewsInfoScreenPreview() {
         onNewsRowTap = {},
         onSettingsTap = {},
         onAboutTap = {},
+        onHistoricalTap = {},
     )
 }
 

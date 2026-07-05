@@ -20,4 +20,8 @@ sealed interface FirstScreen {
     data object Settings : FirstScreen {
         override val path = "settings"
     }
+
+    data object Historical : FirstScreen {
+        override val path = "historical"
+    }
 }

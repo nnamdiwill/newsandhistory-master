@@ -9,6 +9,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.newsandhistory.ui.theme.screens.FirstScreen
 import com.example.newsandhistory.ui.theme.screens.about.AboutScreen
+import com.example.newsandhistory.ui.theme.screens.historical.HistoricalScreen
 import com.example.newsandhistory.ui.theme.screens.newsList.NewsListScreen
 import com.example.newsandhistory.ui.theme.screens.newsdetails.NewsDetailScreen
 import com.example.newsandhistory.ui.theme.screens.newsdetails.NewsDetailViewModel
@@ -27,6 +28,7 @@ fun NewsInfoNavHost() {
                 },
                 onSettingsTap = { navController.navigate(FirstScreen.Settings.path) },
                 onAboutTap = { navController.navigate(FirstScreen.About.path) },
+                onHistoricalTap = { navController.navigate(FirstScreen.Historical.path) },
             )
         }
 
@@ -55,6 +57,18 @@ fun NewsInfoNavHost() {
             SettingsScreen(
                 viewModel = hiltViewModel(),
                 onNavigateUp = { navController.navigateUp() },
+            )
+        }
+
+        composable(FirstScreen.Historical.path) {
+            HistoricalScreen(
+                viewModel = hiltViewModel(),
+                onNavigateUp = { navController.navigateUp() },
+                onNewsTap = {
+                    navController.navigate(FirstScreen.List.path) {
+                        popUpTo(FirstScreen.List.path) { inclusive = true }
+                    }
+                },
             )
         }
     }
