@@ -17,6 +17,7 @@ data class CurrentNews(
     @Json(name = "url")
     var news: String = "", // URL
     var author : String? = null,
+    //var url : String? = null,
     @Json(name = "source")
     var country : String? = null,
     var title:String? = null,

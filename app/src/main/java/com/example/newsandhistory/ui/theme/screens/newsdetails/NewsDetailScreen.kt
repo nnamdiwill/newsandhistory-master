@@ -2,6 +2,7 @@ package com.example.newsandhistory.ui.theme.screens.newsdetails
 
 import android.annotation.SuppressLint
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
@@ -19,7 +20,9 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
@@ -38,6 +41,7 @@ fun NewsDetailScreen(
     onNavigateUp: () -> Unit,
 ) {
     val state = viewModel.uiState.collectAsState()
+    val uriHandler = LocalUriHandler.current
     Scaffold(
         topBar = {
 
@@ -48,8 +52,9 @@ fun NewsDetailScreen(
                 ),
                 title = {
                     Text(
-                        text = "${viewModel.news}",
-                        textAlign = TextAlign.Center
+                        text = viewModel.news?.title ?: "News Detail",
+                        textAlign = TextAlign.Center,
+                        maxLines = 1
                     )
 
                 },
@@ -68,14 +73,25 @@ fun NewsDetailScreen(
 
         },
     ) { padding ->
-        LazyColumn(modifier = Modifier.padding(padding)) {
-            item { Text(text = "news author:${viewModel.news?.author}") }
-            item { Text(text = "news description:${viewModel.news!!.description}") }
+        LazyColumn(modifier = Modifier.padding(padding).padding(16.dp)) {
+            item {
+                Text(
+                    text = "Source URL: ${viewModel.news?.news}",
+                    modifier = Modifier.clickable {
+                        viewModel.news?.news?.let { uriHandler.openUri(it) }
+                    },
+                    color = MaterialTheme.colorScheme.primary,
+                    textDecoration = TextDecoration.Underline,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
+            item { Text(text = "Author: ${viewModel.news?.author ?: "Unknown"}", style = MaterialTheme.typography.bodySmall) }
+            item { Text(text = "Description: ${viewModel.news?.description ?: "No description available"}", modifier = Modifier.padding(vertical = 8.dp)) }
 
             item {
                 AsyncImage(
                     model = ImageRequest.Builder(LocalContext.current)
-                        .data(viewModel.news!!.newsHeadline)
+                        .data(viewModel.news?.news)
                         .crossfade(true)
                         .build(),
                     contentDescription = "current news",
