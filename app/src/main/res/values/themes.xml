@@ -1,5 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-
+    <!-- Base application theme. -->
     <style name="Theme.NewsAndHistory" parent="android:Theme.Material.Light.NoActionBar" />
+
+    <!-- SplashScreen theme. -->
+    <style name="Theme.App.Starting" parent="Theme.SplashScreen">
+        <!-- Set the splash screen background color -->
+
+
+
+        <!-- Set the app logo/icon in the center -->
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_screen_logo</item>
+        <!-- The theme to switch to once the splash screen is dismissed -->
+        <item name="postSplashScreenTheme">@style/Theme.NewsAndHistory</item>
+    </style>
 </resources>

@@ -1,5 +1,6 @@
 [versions]
 agp = "9.2.1"
+coreSplashscreen = "1.2.0"
 daggerAndroid = "2.58"
 kotlin = "2.2.10"
 coreKtx = "1.17.0"
@@ -16,6 +17,7 @@ volley = "1.2.1"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
+androidx-core-splashscreen = { module = "androidx.core:core-splashscreen", version.ref = "coreSplashscreen" }
 dagger-android = { module = "com.google.dagger:dagger-android", version.ref = "daggerAndroid" }
 hilt-core = { module = "com.google.dagger:hilt-core", version.ref = "daggerAndroid" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
