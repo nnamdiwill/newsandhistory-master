@@ -10,10 +10,15 @@ import androidx.navigation.navArgument
 import com.example.newsandhistory.ui.theme.screens.FirstScreen
 import com.example.newsandhistory.ui.theme.screens.about.AboutScreen
 import com.example.newsandhistory.ui.theme.screens.historical.HistoricalScreen
+import com.example.newsandhistory.ui.theme.screens.historicaldetails.HistoricalDetailsScreen
+import com.example.newsandhistory.ui.theme.screens.historicaldetails.HistoricalDetailsViewModel
 import com.example.newsandhistory.ui.theme.screens.newsList.NewsListScreen
 import com.example.newsandhistory.ui.theme.screens.newsdetails.NewsDetailScreen
 import com.example.newsandhistory.ui.theme.screens.newsdetails.NewsDetailViewModel
 import com.example.newsandhistory.ui.theme.screens.settings.SettingsScreen
+import java.net.URLDecoder
+import java.net.URLEncoder
+import java.nio.charset.StandardCharsets
 
 @Composable
 fun NewsInfoNavHost() {
@@ -69,8 +74,26 @@ fun NewsInfoNavHost() {
                         popUpTo(FirstScreen.List.path) { inclusive = true }
                     }
                 },
+                onHistoricalItemTap = { item ->
+                    val encodedUrl = URLEncoder.encode(item.itemUrl, StandardCharsets.UTF_8.toString())
+                    navController.navigate("${FirstScreen.HistoricalDetails.path}/$encodedUrl")
+                }
+            )
+        }
+
+        composable(
+            route = "${FirstScreen.HistoricalDetails.path}/{itemUrl}",
+            arguments = listOf(navArgument("itemUrl") { type = NavType.StringType }),
+        ) { backStackEntry ->
+            val encodedUrl = backStackEntry.arguments!!.getString("itemUrl")!!
+            val itemUrl = URLDecoder.decode(encodedUrl, StandardCharsets.UTF_8.toString())
+            HistoricalDetailsScreen(
+                itemUrl = itemUrl,
+                viewModel = hiltViewModel<HistoricalDetailsViewModel, HistoricalDetailsViewModel.Factory> { factory ->
+                    factory.create(itemUrl)
+                },
+                onNavigateUp = { navController.navigateUp() },
             )
         }
     }
-
 }

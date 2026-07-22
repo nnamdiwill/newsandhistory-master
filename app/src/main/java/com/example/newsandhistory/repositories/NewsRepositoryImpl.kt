@@ -4,34 +4,58 @@ import com.example.newsandhistory.NewsService
 import com.example.newsandhistory.databases.NewsDAO
 import com.example.newsandhistory.dataclasses.CurrentNews
 import com.example.newsandhistory.prefs.NewsPrefs
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.launch
+import javax.inject.Inject
 
-class NewsRepositoryImpl(
+class NewsRepositoryImpl @Inject constructor(
     private val service: NewsService,
     private val dao: NewsDAO,
     private val prefs: NewsPrefs,
-) :NewsRepository {
-    // private var favorites = setOf<String>()
-    private var updates = setOf<String>()
-    private val _news: MutableStateFlow<List<CurrentNews>> = MutableStateFlow(emptyList())
+) : NewsRepository {
 
-    override val currentNews: StateFlow<List<CurrentNews>> = _news.asStateFlow()
+    private val _updates = MutableStateFlow(setOf<String>())
+    private val repositoryScope = CoroutineScope(Dispatchers.IO)
+    private val _remoteNews = MutableStateFlow<List<CurrentNews>>(emptyList())
 
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    override val currentNews: Flow<List<CurrentNews>> = prefs.getLocalStorageEnabled()
+        .flatMapLatest { enabled ->
+            if (enabled) {
+                dao.getAllNewsHeadLinesFlow()
+            } else {
+                _remoteNews
+            }
+        }
+        .combine(_updates) { news, updates ->
+            news.map { it.copy(isUpdated = updates.contains(it.news)) }
+        }
+
+    private var _cachedNews = emptyList<CurrentNews>()
+
+    init {
+        repositoryScope.launch {
+            currentNews.collect {
+                _cachedNews = it
+            }
+        }
+    }
 
     override suspend fun fetchNews() {
-
-        val newsResponse = service.getCurrentNews()
-
-        _news.value = emptyList()
-        _news.value = try {
+        try {
+            val newsResponse = service.getCurrentNews()
             if (newsResponse.isSuccessful) {
-                newsResponse.body()!!.data
-                    .toMutableList()
-                    .map { currentNews ->
-                        currentNews.copy(isUpdated = updates.contains(currentNews.news))
-                    }
+                val newsList = newsResponse.body()?.data ?: emptyList()
+                val localStorageEnabled = prefs.getLocalStorageEnabled().first()
+                
+                if (localStorageEnabled) {
+                    dao.deleteCurrentNews()
+                    newsList.forEach { dao.insertNews(it) }
+                } else {
+                    _remoteNews.value = newsList
+                }
             } else {
                 throw Throwable("Request failed: ${newsResponse.message()}")
             }
@@ -39,22 +63,17 @@ class NewsRepositoryImpl(
             e.printStackTrace()
             throw Throwable("Request failed: ${e.message}")
         }
-
     }
 
     override fun getNewsStory(index: Int): CurrentNews? =
-        _news.value.getOrNull(index)
+        _cachedNews.getOrNull(index)
 
-    override suspend fun breakingNews(news: CurrentNews) {
-        updates = if (updates.contains(news.news)) {
-            updates - news.news
+    override suspend fun breakingNews(currentNews: CurrentNews) {
+        val currentUpdates = _updates.value
+        if (currentUpdates.contains(currentNews.news)) {
+            _updates.value = currentUpdates - currentNews.news
         } else {
-            updates + news.news
+            _updates.value = currentUpdates + currentNews.news
         }
-        val index = _news.value.indexOf(news)
-        val mutableNews = _news.value.toMutableList()
-        mutableNews[index] = mutableNews[index].copy(isUpdated = updates.contains(news.news))
-        _news.value = mutableNews.toList()
     }
-
 }

@@ -1,5 +1,6 @@
 package com.example.newsandhistory.ui.theme.screens.historical
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -35,6 +36,7 @@ fun HistoricalScreen(
     viewModel: HistoricalViewModel,
     onNavigateUp: () -> Unit,
     onNewsTap: () -> Unit,
+    onHistoricalItemTap: (LocItem) -> Unit,
 ) {
     val state by viewModel.uiState.collectAsState()
     var query by remember { mutableStateOf("") }
@@ -82,7 +84,7 @@ fun HistoricalScreen(
                     val items = (state as HistoricalState.Success).items
                     LazyColumn(modifier = Modifier.fillMaxWidth().padding(top = 16.dp)) {
                         items(items) { item ->
-                            HistoricalItemRow(item)
+                            HistoricalItemRow(item, onHistoricalItemTap)
                         }
                     }
                 }
@@ -95,9 +97,9 @@ fun HistoricalScreen(
 }
 
 @Composable
-fun HistoricalItemRow(item: LocItem) {
+fun HistoricalItemRow(item: LocItem, onItemTap: (LocItem) -> Unit) {
     Card(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
+        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp).clickable { onItemTap(item) }
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(text = item.title ?: "No Title", style = MaterialTheme.typography.titleMedium)

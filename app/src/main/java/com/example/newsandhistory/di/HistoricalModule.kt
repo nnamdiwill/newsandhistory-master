@@ -2,6 +2,8 @@ package com.example.newsandhistory.di
 
 import com.example.newsandhistory.HistoricalSearch
 import com.example.newsandhistory.NewsService
+import com.example.newsandhistory.databases.CurrentDatabase
+import com.example.newsandhistory.databases.HistoryDAO
 import com.example.newsandhistory.repositories.HistoricalRepository
 import com.example.newsandhistory.repositories.HistoricalRepositoryImpl
 import com.squareup.moshi.Moshi
@@ -38,8 +40,16 @@ class HistoricalModule {
 
     @Provides
     @Singleton
-    fun provideHistoricalRepository(service: HistoricalSearch): HistoricalRepository =
-        HistoricalRepositoryImpl(service)
+    fun provideHistoryDao(database: CurrentDatabase): HistoryDAO {
+        return database.historyDao()
+    }
+
+    @Provides
+    @Singleton
+    fun provideHistoricalRepository(
+        service: HistoricalSearch,
+        dao: HistoryDAO
+    ): HistoricalRepository = HistoricalRepositoryImpl(service, dao)
 }
 //        // 2. Suspend function to fetch data
 //        suspend fun fetchSearchData(searchQuery: String): List<LocItem> {

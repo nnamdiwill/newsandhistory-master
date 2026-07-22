@@ -6,19 +6,23 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import com.example.newsandhistory.dataclasses.CurrentNews
+import kotlinx.coroutines.flow.Flow
 
 
 @Dao
 interface NewsDAO{
 
-    @Insert(onConflict = OnConflictStrategy.IGNORE)
-    suspend fun getNews(currentNews: CurrentNews)
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertNews(currentNews: CurrentNews)
 
     @Query("SELECT * FROM currentnews WHERE author = :author")
-    suspend fun findHeadLineByAuthorName(author: String): CurrentNews
+    suspend fun findHeadLineByAuthorName(author: String): CurrentNews?
 
     @Query("SELECT * FROM currentnews")
     suspend fun getAllNewsHeadLines(): List<CurrentNews>
+
+    @Query("SELECT * FROM currentnews")
+    fun getAllNewsHeadLinesFlow(): Flow<List<CurrentNews>>
 
     @Delete
     suspend fun deleteNewsHeadLine(currentNews: CurrentNews)
@@ -27,3 +31,4 @@ interface NewsDAO{
     suspend fun deleteCurrentNews()
 
 }
+
