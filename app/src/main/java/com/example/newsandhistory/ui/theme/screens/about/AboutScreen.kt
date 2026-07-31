@@ -18,6 +18,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -64,6 +65,14 @@ fun AboutScreen(
                 text = "Version 1.0", // Hardcoded as BuildConfig might not be ready
                 style = MaterialTheme.typography.bodyLarge,
                 textAlign = TextAlign.Center,
+                modifier = Modifier.padding(top = 16.dp)
+            )
+
+            Text(
+                text = "By NNamdi Williams Development", // Hardcoded as BuildConfig might not be ready
+                style = MaterialTheme.typography.bodyLarge,
+                textAlign = TextAlign.Center,
+                color = Color.Blue,
                 modifier = Modifier.padding(top = 16.dp)
             )
         }

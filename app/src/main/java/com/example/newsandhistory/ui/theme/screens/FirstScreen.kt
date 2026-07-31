@@ -1,5 +1,7 @@
 package com.example.newsandhistory.ui.theme.screens
 
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.tooling.preview.Preview
 
 
 sealed interface FirstScreen {
@@ -28,4 +30,10 @@ sealed interface FirstScreen {
     data object HistoricalDetails : FirstScreen {
         override val path = "historical_details"
     }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun FirstScreenPreview() {
+    FirstScreen.List
 }

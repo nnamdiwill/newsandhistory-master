@@ -8,6 +8,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 class NewsRepositoryImpl @Inject constructor(
@@ -44,24 +45,25 @@ class NewsRepositoryImpl @Inject constructor(
     }
 
     override suspend fun fetchNews() {
-        try {
-            val newsResponse = service.getCurrentNews()
-            if (newsResponse.isSuccessful) {
-                val newsList = newsResponse.body()?.data ?: emptyList()
-                val localStorageEnabled = prefs.getLocalStorageEnabled().first()
-                
-                if (localStorageEnabled) {
-                    dao.deleteCurrentNews()
-                    newsList.forEach { dao.insertNews(it) }
+        withContext(Dispatchers.IO) {
+            try {
+                val newsResponse = service.getCurrentNews()
+                if (newsResponse.isSuccessful) {
+                    val newsList = newsResponse.body()?.data ?: emptyList()
+                    val localStorageEnabled = prefs.getLocalStorageEnabled().first()
+
+                    if (localStorageEnabled) {
+                        dao.refreshNews(newsList)
+                    } else {
+                        _remoteNews.value = newsList
+                    }
                 } else {
-                    _remoteNews.value = newsList
+                    throw Throwable("Request failed: ${newsResponse.message()}")
                 }
-            } else {
-                throw Throwable("Request failed: ${newsResponse.message()}")
+            } catch (e: Exception) {
+                e.printStackTrace()
+                throw Throwable("Request failed: ${e.message}")
             }
-        } catch (e: Exception) {
-            e.printStackTrace()
-            throw Throwable("Request failed: ${e.message}")
         }
     }
 
