@@ -1,0 +1,6 @@
+- [x] Optimize `NewsRepositoryImpl.kt` (StateFlow sharing)
+- [x] Fix threading in `HistoricalRepositoryImpl.kt`
+- [x] Optimize `Shimmer.kt` allocations
+- [x] Fix layout in `NewsInfoLoadingList.kt`
+- [x] Verify build
+- [x] Create walkthrough

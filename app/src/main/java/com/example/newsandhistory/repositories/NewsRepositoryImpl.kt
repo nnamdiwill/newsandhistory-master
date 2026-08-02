@@ -7,7 +7,6 @@ import com.example.newsandhistory.prefs.NewsPrefs
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.*
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
@@ -22,7 +21,7 @@ class NewsRepositoryImpl @Inject constructor(
     private val _remoteNews = MutableStateFlow<List<CurrentNews>>(emptyList())
 
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
-    override val currentNews: Flow<List<CurrentNews>> = prefs.getLocalStorageEnabled()
+    override val currentNews: StateFlow<List<CurrentNews>> = prefs.getLocalStorageEnabled()
         .flatMapLatest { enabled ->
             if (enabled) {
                 dao.getAllNewsHeadLinesFlow()
@@ -33,16 +32,12 @@ class NewsRepositoryImpl @Inject constructor(
         .combine(_updates) { news, updates ->
             news.map { it.copy(isUpdated = updates.contains(it.news)) }
         }
+        .stateIn(
+            scope = repositoryScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = emptyList()
+        )
 
-    private var _cachedNews = emptyList<CurrentNews>()
-
-    init {
-        repositoryScope.launch {
-            currentNews.collect {
-                _cachedNews = it
-            }
-        }
-    }
 
     override suspend fun fetchNews() {
         withContext(Dispatchers.IO) {
@@ -58,17 +53,17 @@ class NewsRepositoryImpl @Inject constructor(
                         _remoteNews.value = newsList
                     }
                 } else {
-                    throw Throwable("Request failed: ${newsResponse.message()}")
+                    throw Exception("Request failed: ${newsResponse.message()}")
                 }
             } catch (e: Exception) {
                 e.printStackTrace()
-                throw Throwable("Request failed: ${e.message}")
+                throw Exception("Request failed: ${e.message}")
             }
         }
     }
 
     override fun getNewsStory(index: Int): CurrentNews? =
-        _cachedNews.getOrNull(index)
+        currentNews.value.getOrNull(index)
 
     override suspend fun breakingNews(currentNews: CurrentNews) {
         val currentUpdates = _updates.value

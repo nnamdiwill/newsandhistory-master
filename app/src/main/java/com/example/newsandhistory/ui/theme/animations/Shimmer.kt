@@ -52,11 +52,13 @@ fun Modifier.shimmer(
         label = "shimmer_step"
     )
 
-    val alphaMaskGradientColorStops = arrayOf(
-        animationStep to Color.Black.copy(alpha = GRADIENT_EDGE_ALPHA),
-        animationStep + GRADIENT_STEP to Color.Black,
-        animationStep + GRADIENT_STEP * 2 to Color.Black.copy(alpha = GRADIENT_EDGE_ALPHA)
-    )
+    val alphaMaskGradientColorStops = androidx.compose.runtime.remember(animationStep) {
+        arrayOf(
+            animationStep to Color.Black.copy(alpha = GRADIENT_EDGE_ALPHA),
+            animationStep + GRADIENT_STEP to Color.Black,
+            animationStep + GRADIENT_STEP * 2 to Color.Black.copy(alpha = GRADIENT_EDGE_ALPHA)
+        )
+    }
 
     graphicsLayer(alpha = GRAPHICS_LAYER_ALPHA).then(
         drawWithContent {

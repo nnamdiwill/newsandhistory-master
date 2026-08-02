@@ -28,14 +28,12 @@ fun NewsInfoLoadingList() {
                 Text(text = "       ")
             }
         }
-    }
 
-    Column(modifier = Modifier.fillMaxWidth()) {
-
-        NewsInfoLoadingRow()
-        NewsInfoLoadingRow()
-        NewsInfoLoadingRow()
-
+        Column(modifier = Modifier.fillMaxWidth()) {
+            NewsInfoLoadingRow()
+            NewsInfoLoadingRow()
+            NewsInfoLoadingRow()
+        }
     }
 
 }

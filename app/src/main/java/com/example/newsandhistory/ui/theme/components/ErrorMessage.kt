@@ -32,8 +32,16 @@ fun ErrorMessage(
         Log.e("NewsErrorScreen", "Error: ${error.message}")
         Text(
             text = userFriendlyMessageText,
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.bodyLarge,
             textAlign = TextAlign.Center,
+        )
+
+        Text(
+            text = error.localizedMessage ?: "Unknown error",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.error,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(top = 8.dp, start = 16.dp, end = 16.dp)
         )
 
         onRetry?.let {

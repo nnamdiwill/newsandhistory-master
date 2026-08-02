@@ -30,7 +30,8 @@ class NewsInfoModule {
             .build()
 
         val retrofit = Retrofit.Builder()
-            .baseUrl("https://api.mediastack.com/")
+            // .baseUrl("https://api.mediastack.com/")
+            .baseUrl("http://api.mediastack.com/")
             .addConverterFactory(MoshiConverterFactory.create(moshi))
             .build()
 
